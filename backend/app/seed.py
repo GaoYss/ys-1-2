@@ -91,11 +91,17 @@ def seed_data():
             ingredient_id=ingredients[0].id,
             quantity=30,
             unit_price=46,
+            ingredient_name_snapshot=ingredients[0].name,
+            ingredient_unit_snapshot=ingredients[0].unit,
+            supplier_name_snapshot=suppliers[0].name,
         ),
         PurchaseOrderItem(
             ingredient_id=ingredients[1].id,
             quantity=25,
             unit_price=52,
+            ingredient_name_snapshot=ingredients[1].name,
+            ingredient_unit_snapshot=ingredients[1].unit,
+            supplier_name_snapshot=suppliers[0].name,
         ),
     ]
     db.session.add(order)

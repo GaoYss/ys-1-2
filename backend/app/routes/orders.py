@@ -3,7 +3,7 @@ from datetime import date
 from flask import Blueprint, jsonify, request
 
 from ..extensions import db
-from ..models import PurchaseOrder, PurchaseOrderItem
+from ..models import Ingredient, PurchaseOrder, PurchaseOrderItem, Supplier
 
 orders_bp = Blueprint("orders", __name__)
 
@@ -22,19 +22,35 @@ def list_orders():
 def create_order():
     data = request.get_json() or {}
     expected_date = data.get("expectedDate")
+    supplier_id = data["supplierId"]
+
+    supplier = Supplier.query.get(supplier_id)
+    if not supplier:
+        return {"error": "供应商不存在"}, 400
+
     order = PurchaseOrder(
         order_no=data["orderNo"],
-        supplier_id=data["supplierId"],
+        supplier_id=supplier_id,
         status=data.get("status", "draft"),
         expected_date=date.fromisoformat(expected_date) if expected_date else None,
         remark=data.get("remark"),
     )
     for item in data.get("items", []):
+        ingredient = Ingredient.query.get(item["ingredientId"])
+        if not ingredient:
+            return {"error": f"原料ID {item['ingredientId']} 不存在"}, 400
+        if ingredient.supplier_id != supplier_id:
+            return {
+                "error": f"原料「{ingredient.name}」不属于供应商「{supplier.name}」"
+            }, 400
         order.items.append(
             PurchaseOrderItem(
                 ingredient_id=item["ingredientId"],
                 quantity=float(item["quantity"]),
                 unit_price=float(item["unitPrice"]),
+                ingredient_name_snapshot=ingredient.name,
+                ingredient_unit_snapshot=ingredient.unit,
+                supplier_name_snapshot=supplier.name,
             )
         )
     db.session.add(order)

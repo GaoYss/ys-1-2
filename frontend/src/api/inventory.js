@@ -10,6 +10,9 @@ export const inventoryApi = {
   options() {
     return http.get('/inventory/options')
   },
+  bySupplier(supplierId) {
+    return http.get(`/inventory/by-supplier/${supplierId}`)
+  },
   create(payload) {
     return http.post('/inventory', payload)
   },

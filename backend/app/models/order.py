@@ -47,6 +47,10 @@ class PurchaseOrderItem(db.Model):
     quantity = db.Column(db.Float, nullable=False)
     unit_price = db.Column(db.Float, nullable=False)
 
+    ingredient_name_snapshot = db.Column(db.String(80), nullable=False)
+    ingredient_unit_snapshot = db.Column(db.String(20), nullable=False)
+    supplier_name_snapshot = db.Column(db.String(100), nullable=True)
+
     order = db.relationship("PurchaseOrder", back_populates="items")
     ingredient = db.relationship("Ingredient")
 
@@ -54,8 +58,9 @@ class PurchaseOrderItem(db.Model):
         return {
             "id": self.id,
             "ingredientId": self.ingredient_id,
-            "ingredientName": self.ingredient.name if self.ingredient else None,
-            "unit": self.ingredient.unit if self.ingredient else None,
+            "ingredientName": self.ingredient_name_snapshot,
+            "unit": self.ingredient_unit_snapshot,
+            "supplierName": self.supplier_name_snapshot,
             "quantity": self.quantity,
             "unitPrice": self.unit_price,
             "amount": self.quantity * self.unit_price,

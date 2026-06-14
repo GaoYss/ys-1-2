@@ -75,3 +75,13 @@ def ingredient_options():
         "ingredients": [item.to_dict() for item in ingredients],
         "suppliers": [item.to_dict() for item in suppliers],
     }
+
+
+@inventory_bp.get("/by-supplier/<int:supplier_id>")
+def ingredients_by_supplier(supplier_id):
+    ingredients = (
+        Ingredient.query.filter_by(supplier_id=supplier_id)
+        .order_by(Ingredient.name)
+        .all()
+    )
+    return jsonify([item.to_dict() for item in ingredients])
